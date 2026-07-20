@@ -1,0 +1,46 @@
+1.HTTP Method Match
+"Create a ticket" (POST)
+"Get all tickets" (GET)
+"Update ticket status"(PUT)
+"Remove a ticket" (DELETE)
+"Change priority only" (PATCH)
+
+2.Login Flow
+Person 1:Browser
+       User enter credentials (email and password)
+       Clicks Login
+       Browser sends HTTP request:{
+       "email":"praveen@gmail.com","password":"12345"}
+
+Person 2:Server
+        Recieve Request
+        Checks the email and password are valid
+        if creds are correct genrates a JWT Tokens
+        Send respon:{
+        "message:"Login sucess",
+        "tokern":"tokern"
+        }
+
+ Person 1:Browser AGAIN
+         Receieve response
+         Store the JWT Token in local or session storage or cookies
+         For furture reqs it will send with Header (Authorization:Bearer JWT_TOKEN)
+
+ Person 2:Server AGAIN
+         Recives Request
+         Reads the header
+         verify the jwt signature
+         if valid : allowes
+         if not valid return 401
+
+
+
+ 3.Why JWT over Server side session?
+     We Can Use Jwt When:
+                        application has many users
+                        if we want stateless authentication
+                        scalable
+                  
+
+
+
