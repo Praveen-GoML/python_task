@@ -1,88 +1,65 @@
-from fastapi import FastAPI, HTTPException
-from core.config import settings
-from schemas.ticketSchema import TicketRequest
+from contextlib import asynccontextmanager
 
-from services.ticketService import (
-    createTicket,
-    getAllTickets,
-    getTicketById,
-    updateTicket,
-    deleteTicket,
-filterTickets
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from starlette.middleware.cors import CORSMiddleware
+
+from api.ticket_router import router
+from exceptions import TicketNotFoundException
+from middleware.logging_middleware import logging_middleware
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print("Application Started")
+    yield
+    print("Application Stopped")
+
+
+app = FastAPI(
+    title="Ticket Management API",
+    version="1.0.0",
+    lifespan=lifespan
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
-
-app = FastAPI()
-
-appName=settings.APP_NAME
-@app.get("/")
-def home():
-    return {
-        "message": appName
-    }
+app.middleware("http")(logging_middleware)
 
 
-#
-@app.post("/tickets")
-def createTicketApi(ticketRequest: TicketRequest):
-    return createTicket(ticketRequest)
-
-
-@app.get("/tickets")
-def getTickets():
-    return getAllTickets()
+app.include_router(router)
 
 
 
-@app.get("/tickets/{id}")
-def getTicket(id: int):
-
-    ticket = getTicketById(id)
-
-    if ticket is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Ticket not found"
-        )
-
-    return ticket
-
-
-
-@app.put("/tickets/{id}")
-def updateTicketApi(id: int, ticketRequest: TicketRequest):
-
-    ticket = updateTicket(id, ticketRequest)
-
-    if ticket is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Ticket not found"
-        )
-
-    return ticket
-
-
-
-@app.delete("/tickets/{id}")
-def deleteTicketApi(id: int):
-
-    deleted = deleteTicket(id)
-
-    if not deleted:
-        raise HTTPException(
-            status_code=404,
-            detail="Ticket not found"
-        )
-
-    return {
-        "message": "Ticket deleted successfully"
-    }
-
-@app.get("/filter_tickets")
-def getTickets(
-    status: str | None = None,
-    priority: str | None = None
+@app.exception_handler(TicketNotFoundException)
+async def ticket_exception_handler(              
+    request: Request,
+    exc: TicketNotFoundException
 ):
+    return JSONResponse(
+        status_code=404,
+        content={
+            "message": f"Ticket {exc.ticket_id} not found"
+        }
+    )
 
-    return filterTickets(status, priority)
+
+@app.get("/")
+async def root():
+    return {
+        "message": "Welcome to Ticket Management API"
+    }
+
+
+@app.get("/health")
+async def health():
+    return {
+        "status": "UP",
+        "application": "Ticket Management",
+        "version": "1.0.0"
+    }
