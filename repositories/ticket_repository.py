@@ -15,6 +15,7 @@ class TicketRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
 
+
     async def create_ticket(
         self,
         request: TicketCreateRequest
@@ -22,6 +23,7 @@ class TicketRepository:
 
         ticket = Ticket(
             title=request.title,
+            description=request.description,
             priority=request.priority,
             status=request.status
         )
@@ -33,6 +35,7 @@ class TicketRepository:
 
         return ticket
 
+
     async def get_all_tickets(self):
 
         result = await self.db.execute(
@@ -40,6 +43,7 @@ class TicketRepository:
         )
 
         return result.scalars().all()
+
 
     async def get_ticket_by_id(
         self,
@@ -54,6 +58,7 @@ class TicketRepository:
 
         return result.scalar_one_or_none()
 
+
     async def update_ticket(
         self,
         ticket_id: UUID,
@@ -65,14 +70,18 @@ class TicketRepository:
         if ticket is None:
             return None
 
+
         ticket.title = request.title
+        ticket.description = request.description
         ticket.priority = request.priority
         ticket.status = request.status
+
 
         await self.db.commit()
         await self.db.refresh(ticket)
 
         return ticket
+
 
     async def delete_ticket(
         self,
@@ -84,10 +93,12 @@ class TicketRepository:
         if ticket is None:
             return False
 
+
         await self.db.delete(ticket)
         await self.db.commit()
 
         return True
+
 
     async def filter_tickets(
         self,
@@ -97,15 +108,18 @@ class TicketRepository:
 
         query = select(Ticket)
 
+
         if status:
             query = query.where(
                 Ticket.status == status
             )
 
+
         if priority:
             query = query.where(
                 Ticket.priority == priority
             )
+
 
         result = await self.db.execute(query)
 

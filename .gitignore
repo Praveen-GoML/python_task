@@ -8,3 +8,9 @@ wheels/
 
 # Virtual environments
 .venv
+.env
+
+# Test outputs & profiles
+report.html
+profile_results.prof
+.pytest_cache/
