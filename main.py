@@ -46,6 +46,15 @@ async def ticket_exception_handler(
     )
 
 
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    print(f"[ERROR] {request.method} {request.url.path}: {exc}")
+    return JSONResponse(
+        status_code=500,
+        content={"detail": str(exc)}
+    )
+
+
 # ── Root ──────────────────────────────────────────────────────────────────────
 @app.get("/")
 async def root():

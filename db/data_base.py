@@ -8,10 +8,11 @@ from core.config import settings
 
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=True,
-    pool_size=5,
-    max_overflow=10,
-pool_pre_ping=True
+    echo=False,
+    pool_size=20,
+    max_overflow=30,
+    pool_timeout=60,
+    pool_pre_ping=True,
 )
 
 SessionLocal = async_sessionmaker(
@@ -24,4 +25,7 @@ SessionLocal = async_sessionmaker(
 
 async def get_db():
     async with SessionLocal() as session:
-        yield session
+        try:
+            yield session
+        finally:
+            await session.close()
